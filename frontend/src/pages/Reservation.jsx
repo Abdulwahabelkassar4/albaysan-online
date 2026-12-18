@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import axiosClient from "../api/axiosClient.js";
 import { useToast } from "../context/ToastContext.jsx";
@@ -11,12 +11,17 @@ const Reservation = () => {
   const { register, handleSubmit, reset, formState } = useForm();
   const { showToast } = useToast();
   const { t, i18n } = useTranslation();
-  const { cartItems, totalPrice, clearCart, getItemPrice } = useCart();
+  const { cartItems, totalPrice, clearCart, getItemPrice, openCart } = useCart();
   const isRTL = i18n.language === "ar";
 
   const [promoCodeInput, setPromoCodeInput] = useState("");
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [validatingPromo, setValidatingPromo] = useState(false);
+  const [stockError, setStockError] = useState("");
+  const stockErrorRef = useRef(null);
+
+  useEffect(() => { setStockError(""); }, [cartItems]);
+  useEffect(() => { if (stockError) stockErrorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }, [stockError]);
 
   useEffect(() => {
     const savedCode = sessionStorage.getItem("applied_promo_code");
@@ -96,6 +101,7 @@ const Reservation = () => {
   const orderDetails = formatOrderDetails();
 
   const onSubmit = async (values) => {
+    setStockError("");
     if (cartItems.length === 0) {
       showToast(t("reservationPage.toast.cartEmpty"), "error");
       return;
@@ -190,7 +196,11 @@ const Reservation = () => {
       window.location.assign(whatsappURL);
     } catch (error) {
       console.error(error);
-      showToast(error.response?.data?.code === "STOCK_UNAVAILABLE" ? error.response.data.message : t("reservationPage.toast.error"), "error");
+      if (error.response?.data?.code === "STOCK_UNAVAILABLE") {
+        setStockError(error.response.data.message);
+      } else {
+        showToast(t("reservationPage.toast.error"), "error");
+      }
     }
   };
 
@@ -209,6 +219,7 @@ const Reservation = () => {
             </h1>
             <p className="mt-2 text-sm text-white/70">{t("reservationPage.intro")}</p>
           </div>
+          {stockError && <div ref={stockErrorRef} role="alert" className="mb-4 rounded-2xl border border-rose-400/50 bg-rose-950/70 p-4 text-sm text-rose-100"><p>{stockError}</p><button type="button" onClick={openCart} className="mt-2 font-bold underline">{isRTL ? "فتح السلة وتعديلها" : "Open and edit cart"}</button></div>}
           <form
             className={`grid gap-5 ${isRTL ? "text-right" : "text-left"}`}
             onSubmit={handleSubmit(onSubmit)}

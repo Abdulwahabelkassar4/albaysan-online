@@ -360,9 +360,9 @@ const ProductDetails = () => {
             <button
               onClick={handleAddToCart}
               disabled={soldOut}
-              className="w-full rounded-full bg-gradient-to-r from-primary-600 via-secondary-600 to-primary-500 py-3.5 text-base font-bold text-white shadow-xl shadow-primary-900/40 transition hover:scale-[1.02] active:scale-[0.98]"
+              className="w-full rounded-full bg-gradient-to-r from-primary-600 via-secondary-600 to-primary-500 py-3.5 text-base font-bold text-white shadow-xl shadow-primary-900/40 transition enabled:hover:scale-[1.02] enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
             >
-              {t("product.addToCart")} 🛍️
+              {soldOut ? t("product.soldOut") : `${t("product.addToCart")} 🛍️`}
             </button>
             
             <a
