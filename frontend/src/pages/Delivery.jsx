@@ -190,7 +190,7 @@ const Delivery = () => {
       window.location.assign(whatsappURL);
     } catch (error) {
       console.error(error);
-      showToast(t("deliveryPage.toast.error"), "error");
+      showToast(error.response?.data?.code === "STOCK_UNAVAILABLE" ? error.response.data.message : t("deliveryPage.toast.error"), "error");
     }
   };
 

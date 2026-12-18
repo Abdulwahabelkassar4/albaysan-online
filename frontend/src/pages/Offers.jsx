@@ -169,13 +169,13 @@ const Offers = () => {
                         </div>
                       </div>
 
-                      <button
+                      {product.inStock === false || product.stockCount === 0 ? <span className="text-xs font-bold text-rose-300">{t("product.soldOut")}</span> : <button
                         onClick={(e) => handleQuickAdd(product, e)}
                         className="rounded-full border border-rose-300/30 bg-rose-500/10 p-2.5 text-rose-200 transition-all duration-200 hover:bg-gradient-to-r hover:from-rose-500 hover:to-pink-500 hover:text-white hover:scale-105 active:scale-95 shadow-md"
                         title={t("cart.addToCart")}
                       >
                         <ShoppingBagIcon className="h-5 w-5" />
-                      </button>
+                      </button>}
                     </div>
                   </div>
                 </Link>

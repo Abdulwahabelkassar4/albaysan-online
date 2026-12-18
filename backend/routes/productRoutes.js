@@ -181,6 +181,7 @@ const formatProduct = (productDoc, offerContext = { isOfferActive: false, offerP
       colors: Array.isArray(product.colors) ? product.colors : [],
       images: normalizedImages,
       inStock: typeof product.inStock === "boolean" ? product.inStock : true,
+      stockCount: product.stockCount ?? null,
       isInActiveOffer: isProductInOffer,
       ...configData,
     };
@@ -203,6 +204,7 @@ const formatProduct = (productDoc, offerContext = { isOfferActive: false, offerP
     colors: Array.isArray(product.colors) ? product.colors : [],
     images: normalizedImages,
     inStock: typeof product.inStock === "boolean" ? product.inStock : true,
+    stockCount: product.stockCount ?? null,
     isInActiveOffer: false,
     ...configData,
   };
@@ -307,6 +309,7 @@ router.post("/", authMiddleware, async (req, res, next) => {
       colors = [],
       images = [],
       inStock,
+      stockCount,
       configurable,
       pieces,
     } = req.body;
@@ -324,6 +327,7 @@ router.post("/", authMiddleware, async (req, res, next) => {
       sizes: Array.isArray(sizes) ? sizes : [],
       colors: Array.isArray(colors) ? colors : [],
       images: parseImagesInput(images),
+      stockCount: stockCount ?? null,
       configurable: isConfigurable,
       pieces: isConfigurable && Array.isArray(pieces) ? sanitizePiecesForSave(pieces) : [],
     });
@@ -354,6 +358,7 @@ router.put("/:id", authMiddleware, async (req, res, next) => {
       colors,
       images,
       inStock,
+      stockCount,
       configurable,
       pieces,
     } = req.body;
@@ -371,6 +376,7 @@ router.put("/:id", authMiddleware, async (req, res, next) => {
     if (colors !== undefined) updateData.colors = Array.isArray(colors) ? colors : [];
     if (images !== undefined) updateData.images = parseImagesInput(images);
     if (typeof inStock === "boolean") updateData.inStock = inStock;
+    if (stockCount !== undefined) updateData.stockCount = stockCount;
     if (configurable !== undefined) updateData.configurable = configurable === true;
     if (pieces !== undefined) {
       const isConfig = configurable !== undefined ? configurable === true : true;

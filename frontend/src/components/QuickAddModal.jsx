@@ -35,7 +35,7 @@ const normalizeImages = (images, fallbackImage) => {
 
 const QuickAddModal = ({ product, isOpen, onClose }) => {
   const { t, i18n } = useTranslation();
-  const { addItem, openCart } = useCart();
+  const { addItem, openCart, items } = useCart();
   const { showToast } = useToast();
   const isRTL = i18n.language === "ar";
 
@@ -49,6 +49,7 @@ const QuickAddModal = ({ product, isOpen, onClose }) => {
   const [isColorGuideOpen, setIsColorGuideOpen] = useState(false);
 
   const productId = product?._id || product?.id;
+  const soldOut = product?.inStock === false || product?.stockCount === 0;
 
   // Initialize or reset selections when product changes or modal opens
   useEffect(() => {
@@ -101,7 +102,9 @@ const QuickAddModal = ({ product, isOpen, onClose }) => {
       : null;
 
   const handleAddToCart = () => {
-    if (!product) return;
+    if (!product || soldOut) return;
+    const existingQty = items.filter((item) => String(item.productId || item.id) === String(productId)).reduce((sum, item) => sum + item.qty, 0);
+    if (product.stockCount != null && existingQty + selectedQty > product.stockCount) { showToast(t("product.stockLimit"), "error"); return; }
 
     // Validate required configuration options
     if (isConfigurable) {
@@ -364,12 +367,12 @@ const QuickAddModal = ({ product, isOpen, onClose }) => {
           <div className="mt-4 border-t border-white/10 pt-3">
             <button
               onClick={handleAddToCart}
+              disabled={soldOut}
               className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary-600 via-secondary-600 to-pink-500 py-3 text-sm font-bold text-white shadow-xl shadow-primary-950/50 transition-all hover:scale-[1.02] active:scale-95"
             >
               <CartIcon className="h-4 w-4" />
               <span>
-                إضافة إلى السلة ({(configuredPrice * selectedQty).toFixed(2)}{" "}
-                {t("product.priceSuffix")})
+                {soldOut ? t("product.soldOut") : `${t("product.addToCart")} (${(configuredPrice * selectedQty).toFixed(2)} ${t("product.priceSuffix")})`}
               </span>
             </button>
           </div>

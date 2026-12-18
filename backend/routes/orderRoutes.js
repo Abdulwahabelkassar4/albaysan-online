@@ -1,5 +1,6 @@
 import express from "express";
 import crypto from "crypto";
+import mongoose from "mongoose";
 import { Order } from "../models/Order.js";
 import { Product } from "../models/Product.js";
 import { PromoCode } from "../models/PromoCode.js";
@@ -23,6 +24,32 @@ router.post("/", async (req, res, next) => {
 
     if (type === "reservation" && !pickupDate) {
       return res.status(400).json({ message: "تاريخ الاستلام مطلوب للحجز" });
+    }
+
+    // Check the current product records, including all variants of the same product.
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ message: "السلة فارغة" });
+    }
+    const quantities = new Map();
+    for (const item of items) {
+      const id = item.productId || item.id;
+      const qty = Number(item.qty);
+      if (!mongoose.isValidObjectId(id) || !Number.isSafeInteger(qty) || qty < 1 ||
+          (item.configuration?.productId && String(item.configuration.productId) !== String(id))) {
+        return res.status(400).json({ message: "بيانات المنتج أو الكمية غير صالحة" });
+      }
+      quantities.set(String(id), (quantities.get(String(id)) || 0) + qty);
+    }
+    const products = await Product.find({ _id: { $in: [...quantities.keys()] } });
+    const byId = new Map(products.map((product) => [String(product._id), product]));
+    for (const [id, qty] of quantities) {
+      const product = byId.get(id);
+      if (!product || product.inStock === false || product.stockCount === 0) {
+        return res.status(409).json({ code: "STOCK_UNAVAILABLE", message: `المنتج غير متوفر: ${product?.name || items.find((item) => String(item.productId || item.id) === id)?.name || id}. يرجى إزالته من السلة.` });
+      }
+      if (product.stockCount != null && qty > product.stockCount) {
+        return res.status(409).json({ code: "STOCK_UNAVAILABLE", message: `الكمية المتوفرة من ${product.name} هي ${product.stockCount} فقط. يرجى تعديل السلة.` });
+      }
     }
 
     // Server-side price recalculation for configured products

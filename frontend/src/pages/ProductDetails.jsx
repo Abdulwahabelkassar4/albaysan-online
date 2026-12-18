@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import axiosClient from "../api/axiosClient.js";
 import { useCart } from "../context/CartContext.jsx";
+import { useToast } from "../context/ToastContext.jsx";
 import { buildWhatsAppLink } from "../config/contact.js";
 import { requestWithRetry } from "../utils/requestWithRetry.js";
 import ProductCard from "../components/ProductCard.jsx";
@@ -44,7 +45,9 @@ const ProductDetails = () => {
   const [configSelections, setConfigSelections] = useState({});
   const [configErrors, setConfigErrors] = useState([]);
 
-  const { addItem, openCart } = useCart();
+  const { addItem, openCart, items } = useCart();
+  const { showToast } = useToast();
+  const soldOut = product?.inStock === false || product?.stockCount === 0;
   const { t, i18n } = useTranslation();
   const isRTL = i18n.language === "ar";
   const defaultSize = t("product.defaultSize");
@@ -120,7 +123,10 @@ const ProductDetails = () => {
     : product?.description || "";
 
   const handleAddToCart = () => {
-    if (!product) return;
+    if (!product || soldOut) return;
+    const productId = product._id || product.id;
+    const existingQty = items.filter((item) => String(item.productId || item.id) === String(productId)).reduce((sum, item) => sum + item.qty, 0);
+    if (product.stockCount != null && existingQty + 1 > product.stockCount) { showToast(t("product.stockLimit"), "error"); return; }
 
     // Validate required config options
     if (isConfigurable) {
@@ -353,6 +359,7 @@ const ProductDetails = () => {
           <div className="space-y-3 pt-4 border-t border-white/10">
             <button
               onClick={handleAddToCart}
+              disabled={soldOut}
               className="w-full rounded-full bg-gradient-to-r from-primary-600 via-secondary-600 to-primary-500 py-3.5 text-base font-bold text-white shadow-xl shadow-primary-900/40 transition hover:scale-[1.02] active:scale-[0.98]"
             >
               {t("product.addToCart")} 🛍️

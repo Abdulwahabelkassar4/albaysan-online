@@ -43,6 +43,7 @@ const productSchema = new mongoose.Schema(
     colors: { type: [String], default: [] },
     images: { type: [String], default: [] },
     inStock: { type: Boolean, default: true },
+    stockCount: { type: Number, default: null, min: 0, validate: { validator: (value) => value == null || Number.isInteger(value), message: "Stock count must be a whole number" } },
     // Product configuration fields
     configurable: { type: Boolean, default: false },
     pieces: { type: [productPieceSchema], default: [] },

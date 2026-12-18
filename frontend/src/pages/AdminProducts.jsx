@@ -25,6 +25,7 @@ const defaultValues = {
   sizes: "",
   colors: "",
   inStock: true,
+  stockCount: "",
   configurable: false,
   pieces: [],
 };
@@ -157,6 +158,7 @@ const AdminProducts = () => {
     category: formData.category.trim(),
     productCollection: formData.productCollection.trim(),
     inStock: formData.inStock,
+    stockCount: formData.stockCount === "" ? null : Number(formData.stockCount),
     sizes: formData.sizes
       ? formData.sizes
           .split(",")
@@ -221,6 +223,7 @@ const AdminProducts = () => {
       category: product.category || "",
       productCollection: product.productCollection || "",
       inStock: product.inStock !== false,
+      stockCount: product.stockCount == null ? "" : String(product.stockCount),
       sizes: product.sizes?.join(", ") || "",
       colors: product.colors?.join(", ") || "",
       configurable: product.configurable || false,
@@ -562,6 +565,12 @@ const AdminProducts = () => {
                   </label>
                 </div>
 
+                <div>
+                  <label htmlFor="stockCount" className="mb-1.5 block text-xs font-bold text-white/70">{isRTL ? "الكمية المتوفرة (اختياري)" : "Available quantity (optional)"}</label>
+                  <input id="stockCount" type="number" min="0" step="1" value={formData.stockCount} onChange={handleChange("stockCount")} className="w-full rounded-2xl border border-white/10 bg-neutral-950/60 px-4 py-2.5 text-xs text-white" />
+                  <p className="mt-1 text-xs text-white/60">{isRTL ? "اتركيه فارغاً لعدم تتبع الكمية. حدّثي العدد يدوياً بعد تأكيد البيع. الصفر يجعل المنتج غير متاح." : "Leave blank to disable quantity tracking. Update manually after a confirmed sale. Zero makes the product unavailable."}</p>
+                </div>
+
                 {/* Drag-and-Drop Image Uploader */}
                 <div className="space-y-3 pt-2">
                   <label className="block text-xs font-bold text-white/70">صور المنتج (اسحب وأفلت)</label>
@@ -889,6 +898,7 @@ const AdminProducts = () => {
                           <p className="text-xs font-bold text-white truncate max-w-[110px] xs:max-w-[150px] sm:max-w-[220px]">
                             {product.name}
                           </p>
+                          {product.stockCount != null && <p className={`text-xs ${product.stockCount <= 3 ? "text-amber-300" : "text-white/60"}`}>{isRTL ? "الكمية" : "Stock"}: {product.stockCount} {product.stockCount > 0 && product.stockCount <= 3 ? (isRTL ? "— مخزون منخفض" : "— Low stock") : product.stockCount === 0 ? (isRTL ? "— نفد المخزون" : "— Sold out") : ""}</p>}
                           <div className="flex items-center gap-1.5 sm:gap-2 mt-0.5">
                             <span className="text-xs font-black text-emerald-400 font-mono">
                               {product.price} <span className="text-[9px] font-normal text-white/50">د.أ</span>
@@ -903,7 +913,7 @@ const AdminProducts = () => {
                               }`}
                               title="اضغط للتبديل السريع لحالة التوفر"
                             >
-                              {product.inStock === false ? "✕ نفذ" : "✓ متاح"}
+                              {product.inStock === false ? (isRTL ? "✕ غير متاح" : "✕ Disabled") : product.stockCount === 0 ? (isRTL ? "✓ التفعيل مفتوح" : "✓ Enabled") : (isRTL ? "✓ متاح" : "✓ Available")}
                             </button>
                           </div>
                         </div>

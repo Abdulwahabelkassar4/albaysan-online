@@ -190,7 +190,7 @@ const Reservation = () => {
       window.location.assign(whatsappURL);
     } catch (error) {
       console.error(error);
-      showToast(t("reservationPage.toast.error"), "error");
+      showToast(error.response?.data?.code === "STOCK_UNAVAILABLE" ? error.response.data.message : t("reservationPage.toast.error"), "error");
     }
   };
 

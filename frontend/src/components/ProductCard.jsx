@@ -21,6 +21,7 @@ const ProductCard = ({ product }) => {
   const buttonRef = useRef(null);
   const isRTL = i18n.language === "ar";
   const productId = product._id || product.id;
+  const soldOut = product.inStock === false || product.stockCount === 0;
 
   const discountPercentage =
     product.originalPrice && product.originalPrice > product.price
@@ -144,11 +145,12 @@ const ProductCard = ({ product }) => {
 
             <button
               ref={buttonRef}
+              disabled={soldOut}
               onClick={handleQuickAddClick}
-              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-secondary-500 via-rose-500 to-pink-500 py-2.5 text-xs font-bold text-white shadow-md shadow-rose-950/50 transition-all duration-200 hover:scale-[1.02] hover:shadow-lg hover:shadow-rose-500/30 active:scale-95"
+              className="disabled:opacity-50 disabled:cursor-not-allowed mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-secondary-500 via-rose-500 to-pink-500 py-2.5 text-xs font-bold text-white shadow-md shadow-rose-950/50 transition-all duration-200 hover:scale-[1.02] hover:shadow-lg hover:shadow-rose-500/30 active:scale-95"
             >
               <CartIcon className="h-4 w-4" />
-              <span>{t("productCard.quickAdd")}</span>
+              <span>{soldOut ? t("product.soldOut") : t("productCard.quickAdd")}</span>
             </button>
           </div>
         </div>
