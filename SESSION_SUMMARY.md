@@ -1,3 +1,29 @@
+# Session update: product stock and checkout
+
+**Date:** December 18, 2026
+**Repository:** `Abdulwahabelkassar4/albaysan-online`
+**Feature commits:** `a5ee670`, `4f473a7`
+
+## Stock management
+
+- The admin product form has an optional whole-number stock count. Leaving it blank disables quantity tracking for that product. The owner manually updates the count after confirming a sale or receiving stock; orders do not deduct it automatically.
+- The existing availability switch still applies. A product is unavailable when the switch is off or its tracked count is zero. Counts of one to three are flagged as low stock in the admin product list.
+- Stock is tracked per product, across all sizes, colors, and configurations. It is not a reservation system, so multiple customers can request the same remaining stock before the owner updates the count.
+
+## Storefront and orders
+
+- Sold-out products remain visible. Product cards and the product details page disable the add-to-cart button and show a sold-out label; the offers page replaces its quick-add control with the label. The quick-add modal also checks stock and available quantity. WhatsApp contact remains available.
+- Delivery and pickup order submission checks current product availability and sums quantities across variants of the same product. An unavailable product or a quantity above the recorded count is rejected before an order is created.
+- If a product in an existing cart becomes unavailable, checkout displays a persistent message naming it and provides a button to open and edit the cart. The cart quantity controls themselves do not check current availability; checkout is the final stock check.
+
+## Verification and deployment
+
+- Frontend production builds passed. Backend syntax checks passed, and a local mocked order-route exercise covered available, disabled, zero-stock, untracked, missing, invalid quantity, combined-variant quantity, and mismatched configuration cases. The exercise did not change shop data.
+- Both feature commits were pushed to `main` using GitHub account `Abdulwahabelkassar4`. GitHub reported the Vercel deployment for `4f473a7` completed successfully.
+- Render backend deployment status was not independently confirmed. An interactive live walkthrough of the sold-out displays and checkout was not performed.
+
+---
+
 # 📝 Session Summary & Documentation (Full Update)
 
 **Date:** September 24, 2026  
